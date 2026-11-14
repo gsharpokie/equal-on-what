@@ -139,6 +139,48 @@ h1 .q{color:var(--women)} h1 .q2{color:var(--men)}
 .wt[data-w="0"]{color:var(--faint);text-decoration:line-through}
 .wt[data-w="2"],.wt[data-w="3"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
+/* ---------- "All years" trend view ---------- */
+/* Each revealed row becomes three short ropes (about 1980, about 2000, latest) stacked top to bottom, with a line joining the knots so the path over time is visible at a glance. */
+.tview{display:none;position:absolute;inset:0}
+.board.trend .row:not(.hidden) .track{height:50px}
+.board.trend .row:not(.hidden) .track > .rope,.board.trend .row:not(.hidden) .track > .mid,.board.trend .row:not(.hidden) .track > .pull,.board.trend .row:not(.hidden) .track > .knot{display:none}
+.board.trend .row:not(.hidden) .tview{display:block}
+.ylabs{position:absolute;left:0;top:0;bottom:0;width:42px}
+.ylabs span{position:absolute;left:0;font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1;margin-top:-5px;white-space:nowrap}
+.ylabs span.none{color:var(--faint);opacity:.7}
+.tarea{position:absolute;left:44px;right:0;top:0;bottom:0}
+.trope{position:absolute;left:3%;right:3%;height:2px;margin-top:-1px;background:var(--line);border-radius:1px}
+.trope.none{background:none;border-top:1px dotted var(--line);height:0;margin-top:0}
+.tmid{position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:var(--muted)}
+.tline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity .35s .55s}
+.tline polyline{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-opacity:.55;stroke-linejoin:round;stroke-linecap:round}
+.row.tready .tline{opacity:1}
+.tdot{position:absolute;left:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--neutral);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--neutral);z-index:2;
+  transition:left .8s cubic-bezier(.2,.8,.2,1),background-color .3s}
+.tdot[data-k="latest"]{width:16px;height:16px;margin:-8px 0 0 -8px}
+.tdot.w{background:var(--women);box-shadow:0 0 0 1px var(--women)} .tdot.m{background:var(--men);box-shadow:0 0 0 1px var(--men)}
+.tdot.none{display:none}
+.rtext .yr{white-space:nowrap}
+.rtext .cw{color:var(--women);font-weight:700} .rtext .cm{color:var(--men);font-weight:700} .rtext .cn{font-weight:700}
+.bghost{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;display:none;place-items:center;
+  font-family:var(--mono);font-size:9px;font-weight:500;line-height:1;background:var(--bg);color:var(--ink);border:1.5px solid var(--muted);transition:left .9s cubic-bezier(.2,.8,.2,1),border-color .3s,color .3s}
+.bghost.w{border-color:var(--women);color:var(--women)} .bghost.m{border-color:var(--men);color:var(--men)}
+.band.trend .bghost{display:grid}
+.btrail{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--ink);opacity:.35;display:none;transition:left .9s cubic-bezier(.2,.8,.2,1),width .9s cubic-bezier(.2,.8,.2,1)}
+.band.trend .btrail{display:block}
+.band.trend .bknot{z-index:2}
+/* drawer trend chart */
+.tchart{margin:4px 0 10px}
+.tchart svg{display:block;width:100%;height:auto;overflow:visible}
+.tchart .ax{stroke:var(--line);stroke-width:1}
+.tchart .tk{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.tchart .lw{stroke:var(--women)} .tchart .lm{stroke:var(--men)}
+.tchart .lw,.tchart .lm{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.tchart .dw{fill:var(--women)} .tchart .dm{fill:var(--men)}
+.tchart .vl{font-family:var(--mono);font-size:10px}
+.tchart .vw{fill:var(--women)} .tchart .vm{fill:var(--men)}
+.trendsum{font-size:14px;margin:0 0 8px}
+
 /* ---------- drawer ---------- */
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.open{opacity:1;pointer-events:auto}
@@ -217,6 +259,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
         <button type="button" data-era="c1980" aria-pressed="false" data-tip="Show each measure as it was around 1980, where comparable data exist.">Around 1980</button>
         <button type="button" data-era="c2000" aria-pressed="false" data-tip="Show each measure as it was around 2000.">Around 2000</button>
         <button type="button" data-era="latest" aria-pressed="true" data-tip="Show the most recent data available.">Latest</button>
+        <button type="button" data-era="all" aria-pressed="false" data-tip="Show every period at once. Each row traces its gap from around 1980 (top) to the latest data (bottom), and the balance at the top compares the same rows across periods.">All years</button>
       </div>
     </div>
     <div class="ctl"><span class="lab">Topic</span>
@@ -246,7 +289,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
   <div class="band" id="band">
     <div class="bandbar">
       <span class="bm">◀ Men fare better</span>
-      <span class="brail" aria-hidden="true"><span class="bmid"></span><span class="bknot" id="bandKnot"></span></span>
+      <span class="brail" aria-hidden="true"><span class="bmid"></span><span class="btrail" id="bandTrail"></span><span class="bghost" id="bandG80">’80</span><span class="bghost" id="bandG00">’00</span><span class="bknot" id="bandKnot"></span></span>
       <span class="bw">Women fare better ▶</span>
     </div>
     <div class="bandtext" id="bandText" aria-live="polite"></div>
@@ -271,7 +314,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
       <h2>Talk about it</h2>
       <ol>
         <li>Before you revealed anything, did you expect most knots to move to one side? Which result surprised you most?</li>
-        <li>Switch the year to “Around 1980.” Which gaps closed, which reversed, and which barely moved?</li>
+        <li>Switch the year to “All years” to see each row change from around 1980 to today. Which gaps closed, which reversed, and which barely moved?</li>
         <li>Use the Topic buttons to look at one area at a time. Which topics lean toward women, and which toward men?</li>
         <li>Open the extra measures in “Education.” How does the overall balance change? Who decides which measures belong on the board?</li>
         <li>Use the ×1 buttons to weight the measures you care about most. Which three would you weight most heavily, and why? Compare with a classmate.</li>
@@ -767,12 +810,16 @@ try { const s = JSON.parse(localStorage.getItem("eow-state") || "null"); if (s &
 function persist(){ try { localStorage.setItem("eow-state", JSON.stringify({dirChoice: state.dirChoice})); } catch (e) {} }
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const ERAS = [["c1980", "Around 1980", "~1980"], ["c2000", "Around 2000", "~2000"], ["latest", "Latest", "Latest"]];
+const TREND_Y = {c1980: 9, c2000: 25, latest: 41};   // px from the top of a 50px track
+const isTrend = () => state.era === "all";
+const curEra = () => isTrend() ? "latest" : state.era;   // "All years" uses the latest figures wherever one number is needed
 function visible(){ return DATA.filter(d => (state.topic === "all" || d.cat === state.topic) && (!d.extra || state.open.has(d.cat))); }
 function dirOf(d){ return d.better === "ambiguous" ? (state.dirChoice[d.id] || "none") : d.better; }
 
 /* signed score: + women fare better, - men fare better, magnitude 0..1; null = no data */
 function score(d, era){
-  const v = d.vals[era || state.era];
+  const v = d.vals[era || curEra()];
   if (!v || v.w == null || v.m == null) return null;
   let gap; const womenHigher = v.w > v.m;
   if (d.kind === "sd") gap = Math.min(1, Math.abs(v.w - v.m) / (v.sd || d.sd));
@@ -789,6 +836,75 @@ function fmt(d, x){
 }
 function pct(g){ return Math.round(g * 100) + "%"; }
 function gl(d, g){ return d.kind === "sd" ? g.toFixed(2) + " SD" : pct(g); }
+
+/* ---------- change over time ---------- */
+function sideOf(s){ return s.sign > 0 ? "w" : s.sign < 0 ? "m" : "n"; }
+function knotPos(s){ return !s || s.sign === 0 ? 0 : s.sign * Math.max(s.gap, 0.015); }
+function trendPts(d){
+  return ERAS.map(([k, lab]) => { const s = score(d, k); return s ? {k, lab, year: d.vals[k].year, s} : null; }).filter(Boolean);
+}
+/* One-sentence verdict comparing the earliest and latest periods with data. */
+function trendVerdict(d){
+  const pts = trendPts(d);
+  if (pts.length < 2) return "Only one period has comparable data.";
+  const f = pts[0], l = pts[pts.length - 1];
+  const thr = d.kind === "sd" ? 0.03 : 0.02;   // smaller changes count as "barely moved"
+  const dg = l.s.gap - f.s.gap;
+  const verb = Math.abs(dg) < thr ? "barely moved" : dg < 0 ? "narrowed" : "widened";
+  if (dirOf(d) === "none") {
+    const hi = p => p.s.gap < 0.005 ? null : p.s.womenHigher ? "women’s" : "men’s";
+    if (hi(f) && hi(l) && hi(f) !== hi(l)) return `Flipped: ${hi(f)} figure was higher in ${f.year}; ${hi(l)} is higher now.`;
+    return `The gap ${verb} since ${f.year}.`;
+  }
+  const side = p => p.s.sign === 0 || p.s.gap < 0.005 ? "even" : p.s.sign > 0 ? "women" : "men";
+  const cap = x => x[0].toUpperCase() + x.slice(1);
+  const sf = side(f), sl = side(l);
+  if (sf !== "even" && sl !== "even" && sf !== sl) return `Reversed: ${sf} were ahead in ${f.year}; ${sl} are ahead now.`;
+  if (sl === "even") return sf === "even" ? "About even in every period." : `Gap closed: ${sf} were ahead in ${f.year}; about even now.`;
+  if (sf === "even") return `${cap(sl)} have pulled ahead since ${f.year}.`;
+  const switched = pts.some(p => side(p) !== "even" && side(p) !== sl);
+  return `${cap(sl)} ahead ${switched ? `now, as in ${f.year}` : pts.length === 2 ? "in both periods" : "in every period"}; the gap ${verb}.`;
+}
+function trendSeq(d){
+  return trendPts(d).map(p => `<span class="yr">${p.year} <span class="c${sideOf(p.s)}">${gl(d, p.s.gap)}</span></span>`).join(" → ");
+}
+function trendAria(d){
+  const parts = ERAS.map(([k, lab]) => {
+    const s = score(d, k);
+    if (!s) return `${lab.toLowerCase()}: no comparable data`;
+    return `${lab.toLowerCase()} (${d.vals[k].year}): ${s.sign > 0 ? "women fare better" : s.sign < 0 ? "men fare better" : "no direction"}, gap ${gl(d, s.gap)}`;
+  });
+  return parts.join("; ") + ". " + trendVerdict(d);
+}
+/* Small line chart of the women's and men's figures, spaced by actual year. */
+function trendChart(d){
+  const pts = ERAS.map(([k]) => d.vals[k]).filter(x => x && x.w != null && x.m != null)
+    .map(x => { const m = String(x.year).match(/\d{4}/); return {x: +m[0] + (/–/.test(x.year) ? 0.5 : 0), year: x.year, w: x.w, m: x.m}; });
+  if (pts.length < 2) return "";
+  const W = 440, H = 150, L = 34, R = 34, T = 18, B = 26;
+  const x0 = pts[0].x, x1 = pts[pts.length - 1].x;
+  const all = pts.flatMap(p => [p.w, p.m]);
+  let lo = 0, hi = Math.max(...all) * 1.12;
+  if (d.kind === "sd") { const mn = Math.min(...all), mx = Math.max(...all), pad = Math.max((mx - mn) * 0.6, 1); lo = mn - pad; hi = mx + pad; }
+  if (hi === lo) hi = lo + 1;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R);
+  const Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const line = key => pts.map(p => `${X(p.x).toFixed(1)},${Y(p[key]).toFixed(1)}`).join(" ");
+  let g = `<line class="ax" x1="${L - 10}" x2="${W - R + 10}" y1="${H - B}" y2="${H - B}"/>`;
+  g += `<polyline class="lw" points="${line("w")}"/><polyline class="lm" points="${line("m")}"/>`;
+  pts.forEach((p, i) => {
+    const cx = X(p.x), anchor = i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle";
+    const lx = anchor === "start" ? cx - 6 : anchor === "end" ? cx + 6 : cx;
+    const wTop = p.w >= p.m;
+    g += `<circle class="dw" cx="${cx.toFixed(1)}" cy="${Y(p.w).toFixed(1)}" r="4"/><circle class="dm" cx="${cx.toFixed(1)}" cy="${Y(p.m).toFixed(1)}" r="4"/>`;
+    g += `<text class="vl vw" text-anchor="${anchor}" x="${lx.toFixed(1)}" y="${(Y(p.w) + (wTop ? -8 : 15)).toFixed(1)}">${fmt(d, p.w)}</text>`;
+    g += `<text class="vl vm" text-anchor="${anchor}" x="${lx.toFixed(1)}" y="${(Y(p.m) + (wTop ? 15 : -8)).toFixed(1)}">${fmt(d, p.m)}</text>`;
+    g += `<text class="tk" text-anchor="${anchor}" x="${lx.toFixed(1)}" y="${H - B + 16}">${p.year}</text>`;
+  });
+  const label = `${d.title} over time. ` + pts.map(p => `${p.year}: women ${fmt(d, p.w)}, men ${fmt(d, p.m)}`).join("; ") + ".";
+  return `<div class="tchart"><div class="unit" style="margin:0 0 2px"><span style="color:var(--women);font-weight:700">● Women</span> &nbsp;<span style="color:var(--men);font-weight:700">● Men</span>${d.kind === "sd" ? " · scale does not start at zero" : ""}</div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label.replace(/"/g, "&quot;")}">${g}</svg></div>`;
+}
 
 /* ---------- board ---------- */
 const board = document.getElementById("board");
@@ -817,7 +933,7 @@ function buildBoard(){
       r.className = "row"; r.dataset.id = d.id;
       r.innerHTML = `<button type="button" class="rbtn">
           <span class="rlabel">${d.label}</span>
-          <span class="track" aria-hidden="true"><span class="rope"></span><span class="mid"></span><span class="pull"></span><span class="knot"><span class="qm">?</span></span></span>
+          <span class="track" aria-hidden="true"><span class="rope"></span><span class="mid"></span><span class="pull"></span><span class="knot"><span class="qm">?</span></span><span class="tview"><span class="ylabs">${ERAS.map(([k, , s]) => `<span data-k="${k}" style="top:${TREND_Y[k]}px">${s}</span>`).join("")}</span><span class="tarea">${ERAS.map(([k]) => `<span class="trope" data-k="${k}" style="top:${TREND_Y[k]}px"></span>`).join("")}<span class="tmid"></span><svg class="tline" viewBox="0 0 100 50" preserveAspectRatio="none"><polyline vector-effect="non-scaling-stroke" points=""/></svg>${ERAS.map(([k]) => `<span class="tdot" data-k="${k}" style="top:${TREND_Y[k]}px"></span>`).join("")}</span></span></span>
           <span class="rtext"></span>
         </button><button type="button" class="wt" data-tip="${WT_TIP}"></button>`;
       r.querySelector(".rbtn").addEventListener("click", e => {
@@ -837,12 +953,13 @@ function buildBoard(){
 }
 function cycleWeight(id){ const w = state.weights[id] ?? 1; state.weights[id] = w === 3 ? 0 : w + 1; update(); bumpBand(); }
 
-function computeBalance(){
+function computeBalance(era, only){
   const vis = visible();
   let nW = 0, nM = 0, nH = 0, num = 0, den = 0;
   vis.forEach(d => {
     if (!state.revealed.has(d.id)) { nH++; return; }
-    const s = score(d); if (!s) return;
+    if (only && !only.has(d.id)) return;
+    const s = score(d, era); if (!s) return;
     if (s.sign > 0 && s.gap >= 0.005) nW++;
     if (s.sign < 0 && s.gap >= 0.005) nM++;
     if (s.sign === 0) return;
@@ -856,7 +973,29 @@ function computeBalance(){
   return { nW, nM, nH, idx: den ? num / den : null, total: vis.length };
 }
 
+function updateTrendRow(el, d){
+  const dots = el.querySelectorAll(".tdot");
+  const fresh = el.dataset.tshown !== "1";
+  if (fresh && !reduceMotion()) { dots.forEach(x => { x.style.left = "50%"; }); el.classList.remove("tready"); void el.offsetWidth; }
+  const pts = [];
+  ERAS.forEach(([k]) => {
+    const s = score(d, k), dot = el.querySelector(`.tdot[data-k="${k}"]`);
+    el.querySelector(`.trope[data-k="${k}"]`).classList.toggle("none", !s);
+    el.querySelector(`.ylabs span[data-k="${k}"]`).classList.toggle("none", !s);
+    dot.classList.remove("w", "m", "n", "none");
+    if (!s) { dot.classList.add("none"); return; }
+    const left = 50 + knotPos(s) * 47;
+    dot.classList.add(sideOf(s)); dot.style.left = left + "%";
+    pts.push(`${left.toFixed(2)},${TREND_Y[k]}`);
+  });
+  el.querySelector(".tline polyline").setAttribute("points", pts.length > 1 ? pts.join(" ") : "");
+  el.classList.add("tready"); el.dataset.tshown = "1";
+}
+
 function update(){
+  const trend = isTrend();
+  board.classList.toggle("trend", trend);
+  document.getElementById("band").classList.toggle("trend", trend);
   document.querySelectorAll(".row").forEach(el => {
     const d = DATA.find(x => x.id === el.dataset.id);
     const s = score(d);
@@ -865,11 +1004,17 @@ function update(){
     el.classList.toggle("sel", state.selected === d.id);
     el.classList.toggle("hidden", !shown);
     el.classList.remove("w", "m", "n", "nodata");
+    if (trend && shown) {
+      updateTrendRow(el, d);
+      txt.innerHTML = `${trendSeq(d)}. ${trendVerdict(d)}${d.better === "ambiguous" && dirOf(d) === "none" ? " Is that good or bad? You decide." : ""} <span class="more-link">Details ›</span>`;
+      btn.setAttribute("aria-label", `${d.label}, all years: ${trendAria(d)} Press for details`);
+    } else { el.dataset.tshown = ""; el.classList.remove("tready"); }
     let pos = 0;
-    if (!shown) txt.textContent = "Tap to reveal";
+    if (trend && shown) { /* text and label set above */ }
+    else if (!shown) txt.textContent = "Tap to reveal";
     else if (s === null) { el.classList.add("nodata"); txt.innerHTML = `No comparable figure for this period. <span class="more-link">Details ›</span>`; }
     else {
-      const v = d.vals[state.era];
+      const v = d.vals[curEra()];
       txt.innerHTML = `${d.say(v.w, v.m)}${s.sign === 0 && d.better === "ambiguous" ? " Is that good or bad? You decide." : ""} <span class="more-link">Details ›</span>`;
       if (s.sign === 0) el.classList.add("n");
       else { el.classList.add(s.sign > 0 ? "w" : "m"); pos = s.sign * Math.max(s.gap, 0.015); }
@@ -880,23 +1025,49 @@ function update(){
     const w = el.querySelector(".wt"), wv = state.weights[d.id] ?? 1;
     w.dataset.w = wv; w.innerHTML = `<span class="wl">weight</span>×${wv}`; w.setAttribute("aria-label", `Weight for ${d.label}: ×${wv}. Press to change.`);
     const desc = !shown ? "hidden, press to reveal" : s === null ? "no comparable data for this year" : (s.sign > 0 ? "women fare better" : s.sign < 0 ? "men fare better" : "no direction chosen") + `, gap ${gl(d, s.gap)}. Press for details`;
-    btn.setAttribute("aria-label", `${d.label}: ${desc}`);
+    if (!(trend && shown)) btn.setAttribute("aria-label", `${d.label}: ${desc}`);
   });
 
   const B = computeBalance();
   const knot = document.getElementById("bandKnot"), bt = document.getElementById("bandText");
-  knot.classList.remove("w", "m");
-  let lean;
-  if (B.idx === null) { knot.style.left = "50%"; lean = state.revealed.size ? "No rows with a direction yet" : "Overall: nothing revealed yet"; }
-  else {
-    knot.style.left = (50 + Math.max(-1, Math.min(1, B.idx)) * 47) + "%";
-    const pts = Math.abs(B.idx * 100);
-    if (pts >= 1.5) knot.classList.add(B.idx > 0 ? "w" : "m");
-    lean = pts < 1.5 ? "Overall: about even" : `Overall: leans ${B.idx > 0 ? "women" : "men"} (${pts.toFixed(1)} points)`;
-  }
+  const g80 = document.getElementById("bandG80"), g00 = document.getElementById("bandG00"), trail = document.getElementById("bandTrail");
+  const bpos = idx => 50 + Math.max(-1, Math.min(1, idx)) * 47;
+  const side = idx => idx === null || Math.abs(idx * 100) < 1.5 ? "" : idx > 0 ? "w" : "m";
+  [knot, g80, g00].forEach(k => k.classList.remove("w", "m"));
   const topicNote = state.topic === "all" ? "" : ` · topic: ${CATS.find(c => c.id === state.topic).name}`;
   const capNote = state.cap === "women" ? " · counting only where women are behind" : state.cap === "men" ? " · counting only where men are behind" : "";
-  bt.innerHTML = `<strong>${lean}</strong><span><span class="cw">${B.nW}</span> rows favor women · <span class="cm">${B.nM}</span> favor men · ${B.nH} hidden${topicNote}${capNote}</span>`;
+  if (trend) {
+    /* Compare the same rows in every period, so the balance can't shift just because some rows lack older data. */
+    const vis = visible().filter(d => state.revealed.has(d.id));
+    const same = new Set(vis.filter(d => dirOf(d) !== "none" && ERAS.every(([k]) => score(d, k))).map(d => d.id));
+    const Bs = ERAS.map(([k]) => computeBalance(k, same));
+    const desc = b => {
+      if (b.idx === null) return "no direction";
+      const p = Math.abs(b.idx * 100);
+      return p < 1.5 ? "about even" : `leans <span class="c${b.idx > 0 ? "w" : "m"}">${b.idx > 0 ? "women" : "men"}</span> ${p.toFixed(1)}`;
+    };
+    const ok = same.size && Bs.every(b => b.idx !== null);
+    const ps = Bs.map(b => b.idx === null ? 50 : bpos(b.idx));
+    [g80, g00, knot].forEach((k, i) => { k.style.left = (ok ? ps[i] : 50) + "%"; if (ok) { const sd = side(Bs[i].idx); if (sd) k.classList.add(sd); } });
+    g80.style.visibility = g00.style.visibility = ok ? "visible" : "hidden";
+    const lo = Math.min(...ps), hi = Math.max(...ps);
+    trail.style.left = (ok ? lo : 50) + "%"; trail.style.width = (ok ? hi - lo : 0) + "%";
+    const lean = !vis.length ? "Overall over time: nothing revealed yet"
+      : !same.size ? "Overall over time: no revealed rows with a better/worse direction have data for all three periods yet"
+      : `Same ${same.size} row${same.size > 1 ? "s" : ""} over time: ~1980 ${desc(Bs[0])} → ~2000 ${desc(Bs[1])} → latest ${desc(Bs[2])}`;
+    bt.innerHTML = `<strong>${lean}</strong><span>Only revealed rows with data for all three periods (and a better/worse direction) count here: ${same.size} of ${vis.length} · ${B.nH} hidden${topicNote}${capNote}</span>`;
+  } else {
+    g80.style.visibility = g00.style.visibility = "hidden";
+    let lean;
+    if (B.idx === null) { knot.style.left = "50%"; lean = state.revealed.size ? "No rows with a direction yet" : "Overall: nothing revealed yet"; }
+    else {
+      knot.style.left = bpos(B.idx) + "%";
+      const pts = Math.abs(B.idx * 100);
+      if (pts >= 1.5) knot.classList.add(B.idx > 0 ? "w" : "m");
+      lean = pts < 1.5 ? "Overall: about even" : `Overall: leans ${B.idx > 0 ? "women" : "men"} (${pts.toFixed(1)} points)`;
+    }
+    bt.innerHTML = `<strong>${lean}</strong><span><span class="cw">${B.nW}</span> rows favor women · <span class="cm">${B.nM}</span> favor men · ${B.nH} hidden${topicNote}${capNote}</span>`;
+  }
 
   const po = document.getElementById("predOut");
   const plab = {women: "women fare better", men: "men fare better", even: "about even"}[state.pred];
@@ -936,7 +1107,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && drawer.cla
 function renderDrawer(id){
   const d = DATA.find(x => x.id === id); if (!d) return;
   const cat = CATS.find(c => c.id === d.cat);
-  const v = d.vals[state.era]; const s = score(d);
+  const v = d.vals[curEra()]; const s = score(d);
   const max = v ? Math.max(v.w ?? 0, v.m ?? 0) : 0;
   const wpct = v && v.w != null ? v.w / (max || 1) * 100 : 0;
   const mpct = v && v.m != null ? v.m / (max || 1) * 100 : 0;
@@ -963,11 +1134,13 @@ function renderDrawer(id){
       <span class="who">Women</span><span class="rail"><span class="fill" style="width:${wpct}%;background:var(--women)"></span></span><span class="num">${v ? fmt(d, v.w) : "—"}</span>
       <span class="who">Men</span><span class="rail"><span class="fill" style="width:${mpct}%;background:var(--men)"></span></span><span class="num">${v ? fmt(d, v.m) : "—"}</span>
     </div>
-    <div class="unit">${d.unit}${v && v.year ? " · " + v.year : ""}${s ? ` · ${who.toLowerCase()} · gap ${gl(d, s.gap)}` : ""}</div>
+    <div class="unit">${d.unit}${v && v.year ? " · " + v.year : ""}${isTrend() ? " (latest)" : ""}${s ? ` · ${who.toLowerCase()} · gap ${gl(d, s.gap)}` : ""}</div>
     ${dirUI}
     <h4>What’s behind it</h4><p>${d.note}</p>
     <h4>Ask</h4><p class="ask">${d.ask}</p>
     <h4>Over time</h4>
+    <p class="trendsum">${trendVerdict(d)}</p>
+    ${trendChart(d)}
     <div class="hist"><table><thead><tr><th>Year</th><th>Women</th><th>Men</th><th>Gap</th><th>Better off</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${d.histNote ? `<div class="unit">${d.histNote}</div>` : ""}
     <h4>Source</h4><p class="src">${d.src.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>`).join("; ")}</p>`;
