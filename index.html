@@ -306,6 +306,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
         <li><strong>Which direction counts.</strong> Some indexes only count gaps where women are behind.</li>
         <li><strong>Gaps or levels.</strong> A gap can stay about the same while both groups get much better off (heart disease deaths) or much worse off (overdose deaths).</li>
         <li><strong>When you look.</strong> A gap that is “stuck” over five years may have closed dramatically over forty.</li>
+        <li><strong>Which data exist.</strong> <span class="nOld">Many</span> of the measures on this board have no comparable figure from around 1980. Some surveys started later (the federal time-use survey began in 2003), some changed their methods, and some results weren’t reported separately for women and men, so older numbers can’t always be lined up with newer ones. What gets tracked over time reflects what researchers and governments thought was worth counting, so the long-run picture rests on fewer measures than today’s.</li>
         <li><strong>Averages or groups.</strong> A national average for “women” or “men” can hide large differences by race, class, age and place.</li>
         <li><strong>Outcomes or treatment.</strong> A gap in outcomes doesn't by itself show unfair treatment, and equal outcomes don't prove fair treatment.</li>
       </ul>
@@ -315,6 +316,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
       <ol>
         <li>Before you revealed anything, did you expect most knots to move to one side? Which result surprised you most?</li>
         <li>Switch the year to “All years” to see each row change from around 1980 to today. Which gaps closed, which reversed, and which barely moved?</li>
+        <li>With “All years” on, click “Show all measures.” Which kinds of measures have no figure from around 1980? Why might no one have tracked them then, or tracked them in a way we can compare today?</li>
         <li>Use the Topic buttons to look at one area at a time. Which topics lean toward women, and which toward men?</li>
         <li>Open the extra measures in “Education.” How does the overall balance change? Who decides which measures belong on the board?</li>
         <li>Use the ×1 buttons to weight the measures you care about most. Which three would you weight most heavily, and why? Compare with a classmate.</li>
@@ -330,6 +332,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
       <p>Why are some shares “better” and others gray? A bigger share of all degrees, or of seats in Congress, means more education or more power for that group. A share of one field is different: more women in computer science means fewer men there, and the pay effects already show up in the earnings row. Whether a field split is a problem depends on why it exists, so you decide.</p>
       <p>Test scores are on scales without a true zero, so their rows compare the score difference to the spread of scores (the standard deviation) instead.</p>
       <p>The overall balance at the top is a weighted average of the gaps for the rows you’ve revealed. It’s a thinking tool, not a published measure.</p>
+      <p>In “All years,” each row shows its knots for around 1980, around 2000, and the latest data, top to bottom, joined by a line. A missing knot means there’s no comparable figure for that period. The overall balance then compares only rows with figures for all three periods, so it doesn’t shift just because rows drop in and out of the data.</p>
     </div>
     <div>
       <h2>Why this matters</h2>
@@ -1229,6 +1232,10 @@ window.addEventListener("scroll", onScroll, {passive: true}); onScroll();
 toTop.addEventListener("click", () => { window.scrollTo({top: 0, behavior: reduceMotion() ? "auto" : "smooth"}); });
 
 document.getElementById("foot").innerHTML = `Created by Gwen Sharp (<a href="https://x.com/gsharpokie" target="_blank" rel="noopener">@gsharpokie</a>). Data compiled ${AS_OF} from U.S. federal statistical agencies and other primary sources listed above. Figures are national averages for women and men as reported by each source; most federal surveys report sex as female/male. Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>.`;
+(function(){   // how many measures lack a comparable figure from around 1980
+  const n = DATA.filter(d => !(d.vals.c1980 && d.vals.c1980.w != null)).length;
+  document.querySelectorAll(".nOld").forEach(el => { el.textContent = n * 2 > DATA.length ? `More than half (${n} of ${DATA.length})` : `${n} of ${DATA.length}`; });
+})();
 bindTips(document);
 buildBoard(); update(); buildTable();
 </script>
