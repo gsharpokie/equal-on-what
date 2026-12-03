@@ -21,6 +21,12 @@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* Main landmark for screen readers; keeps the same spacing as before. */
 .wrap-main { display: block; }
+
+/* accessibility helpers */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: absolute; left: .75rem; top: -4rem; z-index: 10000; padding: .55rem .9rem; background: #111; color: #fff; border-radius: 6px; font-weight: 600; text-decoration: none; outline: 3px solid #fff; outline-offset: 0; }
+.skip-link:focus { top: .75rem; }
+main:focus { outline: none; }
 </style>
 <title>Equal on What?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -237,15 +243,16 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <div class="wrap" lang="en" id="top">
   <header>
-    <div class="eyebrow">Gender &amp; inequality · United States · By Gwen Sharp · <a href="https://x.com/gsharpokie" target="_blank" rel="noopener">@gsharpokie</a></div>
+    <div class="eyebrow">Gender &amp; inequality · United States · By Gwen Sharp · <a href="https://x.com/gsharpokie" target="_blank" rel="noopener">@gsharpokie<span class="vh"> (opens in a new tab)</span></a></div>
     <h1>Equal <span class="q">on</span> <span class="q2">what?</span></h1>
     <p class="lede">How equal are men and women in the U.S.? It depends on what you measure. Each row below is one part of life, set up like a tug-of-war. The knot starts in the middle at <strong>even</strong>. Tap a row and the knot moves toward whoever comes out ahead, then the details and sources open.</p>
     <p class="lede" style="margin-top:10px;color:var(--muted);font-size:16px">Think some things matter more than others? Use the <strong style="color:var(--ink)">weight</strong> button on each row to make it count double, triple, or not at all. The overall balance at the top updates as you go.</p>
   </header>
-  <main class="wrap-main">
+  <main id="main" class="wrap-main" tabindex="-1">
 
   <div class="predict">
     <span class="lab">Before you start</span>
@@ -1152,7 +1159,7 @@ function renderDrawer(id){
     ${trendChart(d)}
     <div class="hist"><table><thead><tr><th>Year</th><th>Women</th><th>Men</th><th>Gap</th><th>Better off</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${d.histNote ? `<div class="unit">${d.histNote}</div>` : ""}
-    <h4>Source</h4><p class="src">${d.src.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>`).join("; ")}</p>`;
+    <h4>Source</h4><p class="src">${d.src.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${x.name}<span class="vh"> (opens in a new tab)</span></a>`).join("; ")}</p>`;
   drawer.querySelector(".close").addEventListener("click", closeDrawer);
   const ds = drawer.querySelector("#dirSeg");
   if (ds) ds.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
@@ -1203,7 +1210,7 @@ function buildTable(){
     const x = d.vals[k]; if (!x || x.w == null) return;
     const sc = score(d, k);
     const who = d.better === "ambiguous" ? "you decide" : sc.sign > 0 ? "women" : sc.sign < 0 ? "men" : "—";
-    h += `<tr><td><strong>${d.title}</strong><br><span style="color:var(--muted)">${d.unit}</span></td><td>${eraName[k]} (${x.year})</td><td class="n">${fmt(d, x.w)}</td><td class="n">${fmt(d, x.m)}</td><td class="n">${gl(d, sc.gap)}</td><td>${who}</td><td>${d.src.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`).join("; ")}</td></tr>`;
+    h += `<tr><td><strong>${d.title}</strong><br><span style="color:var(--muted)">${d.unit}</span></td><td>${eraName[k]} (${x.year})</td><td class="n">${fmt(d, x.w)}</td><td class="n">${fmt(d, x.m)}</td><td class="n">${gl(d, sc.gap)}</td><td>${who}</td><td>${d.src.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.name}<span class="vh"> (opens in a new tab)</span></a>`).join("; ")}</td></tr>`;
   }));
   t.innerHTML = h + "</tbody>";
 }
@@ -1247,7 +1254,7 @@ function onScroll(){ toTop.hidden = window.scrollY < 700; }
 window.addEventListener("scroll", onScroll, {passive: true}); onScroll();
 toTop.addEventListener("click", () => { window.scrollTo({top: 0, behavior: reduceMotion() ? "auto" : "smooth"}); });
 
-document.getElementById("foot").innerHTML = `Created by Gwen Sharp (<a href="https://x.com/gsharpokie" target="_blank" rel="noopener">@gsharpokie</a>). Data compiled ${AS_OF} from U.S. federal statistical agencies and other primary sources listed above. Figures are national averages for women and men as reported by each source; most federal surveys report sex as female/male. Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>.`;
+document.getElementById("foot").innerHTML = `Created by Gwen Sharp (<a href="https://x.com/gsharpokie" target="_blank" rel="noopener">@gsharpokie<span class="vh"> (opens in a new tab)</span></a>). Data compiled ${AS_OF} from U.S. federal statistical agencies and other primary sources listed above. Figures are national averages for women and men as reported by each source; most federal surveys report sex as female/male. Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0<span class="vh"> (opens in a new tab)</span></a>.`;
 (function(){   // how many measures lack a comparable figure from around 1980
   const n = DATA.filter(d => !(d.vals.c1980 && d.vals.c1980.w != null)).length;
   document.querySelectorAll(".nOld").forEach(el => { el.textContent = n * 2 > DATA.length ? `More than half (${n} of ${DATA.length})` : `${n} of ${DATA.length}`; });
