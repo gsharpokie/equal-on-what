@@ -287,8 +287,8 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
     </div>
     <div class="spacer"></div>
     <button type="button" class="btn" id="openAll" data-tip="Add every extra measure to the board. Watch how the balance shifts as the list grows.">Show all measures</button>
-    <button type="button" class="btn primary" id="revealAll">Reveal all</button>
-    <button type="button" class="btn" id="resetAll">Reset</button>
+    <button type="button" class="btn primary" id="revealAll">Reveal all measures</button>
+    <button type="button" class="btn" id="resetAll">Reset answers and weights</button>
   </div>
 
   <div class="band" id="band">
@@ -1136,7 +1136,7 @@ function renderDrawer(id){
         <button type="button" data-dir="none" aria-pressed="${dirOf(d) === "none"}">Neither</button>
       </div></div>` : "";
   drawer.innerHTML = `
-    <div class="dtop"><span class="lab">${cat.name}${d.extra ? " · extra measure" : ""}</span><button type="button" class="close">Close ✕</button></div>
+    <div class="dtop"><span class="lab">${cat.name}${d.extra ? " · extra measure" : ""}</span><button type="button" class="close">Close details <span aria-hidden="true">✕</span></button></div>
     <h3 id="dTitle">${d.title}</h3>
     <p class="headline">${head}</p>
     <div class="pair">
