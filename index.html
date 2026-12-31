@@ -36,7 +36,7 @@ main:focus { outline: none; }
 /* Layout: a tug-of-war board. A pinned band at the top shows the overall balance and names the two sides. Category panels hold rows; each row's knot starts at "even" and is pulled toward the group that fares better. Details slide in from the right. */
 :root{
   --bg:#f3f4f6; --surface:#ffffff; --ink:#14171b; --muted:#59626d; --faint:#6b737d; --line:#d8dce1; --grid:#eceef1;
-  --women:#7a4fd0; --men:#008a7e; --neutral:#9aa1aa; --women-soft:#7a4fd01c; --men-soft:#008a7e1c;
+  --women:#7a4fd0; --men:#00766c; --neutral:#9aa1aa; --women-soft:#7a4fd01c; --men-soft:#00766c1c;
   --focus:#14171b; --scrim:#14171b55; --tipbg:#14171b; --tipfg:#ffffff;
   --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
   --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -81,10 +81,19 @@ h1 .q{color:var(--women)} h1 .q2{color:var(--men)}
 .seg button{border:0;background:transparent;padding:6px 11px;font-size:14px;cursor:pointer;color:var(--muted)}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 12px;font-size:14px;cursor:pointer}
-.btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.spacer{flex:1 1 auto}
+
+/* ---------- board actions: bigger and set apart, so they don't read as more settings ---------- */
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 14px}
+.act{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;text-align:left;
+  border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer}
+.act svg{grid-row:1 / span 2;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.act .at{font-weight:700;font-size:17px;line-height:1.25}
+.act .ad{grid-column:2;font-size:13.5px;line-height:1.35;color:var(--muted);margin-top:2px}
+.act.primary{background:var(--ink);color:var(--bg)}
+.act.primary .ad{color:inherit}
+.act:not([aria-disabled="true"]):hover{box-shadow:0 0 0 2px var(--ink)}
+.act[aria-disabled="true"]{background:transparent;color:var(--muted);border:2px dashed var(--line);cursor:default}
+@media (max-width:760px){ .actions{grid-template-columns:minmax(0,1fr);gap:8px} .act{padding:10px 12px} }
 
 /* ---------- pinned balance band ---------- */
 .band{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--bg);padding-block:10px 10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
@@ -292,10 +301,18 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
         <button type="button" data-cap="men" aria-pressed="false" data-tip="The mirror image: rows where men come out ahead count as zero, so the balance can only lean toward women. Same data, opposite rule.">Only where men are behind</button>
       </div>
     </div>
-    <div class="spacer"></div>
-    <button type="button" class="btn" id="openAll" data-tip="Add every extra measure to the board. Watch how the balance shifts as the list grows.">Show all measures</button>
-    <button type="button" class="btn primary" id="revealAll">Reveal all measures</button>
-    <button type="button" class="btn" id="resetAll">Reset answers and weights</button>
+  </div>
+
+  <div class="actions" role="group" aria-label="Board actions">
+    <button type="button" class="act primary" id="revealAll">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="at" id="revealAllT">Reveal all the answers</span><span class="ad" id="revealAllD"></span></button>
+    <button type="button" class="act" id="openAll">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8"/><path id="openAllV" d="M12 8v8"/></svg>
+      <span class="at" id="openAllT">Add more measures</span><span class="ad" id="openAllD"></span></button>
+    <button type="button" class="act" id="resetAll">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      <span class="at" id="resetAllT">Start over</span><span class="ad" id="resetAllD"></span></button>
   </div>
 
   <div class="band" id="band">
@@ -328,7 +345,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
       <ol>
         <li>Before you revealed anything, did you expect most knots to move to one side? Which result surprised you most?</li>
         <li>Switch the year to “All years” to see each row change from around 1980 to today. Which gaps closed, which reversed, and which barely moved?</li>
-        <li>With “All years” on, click “Show all measures.” Which kinds of measures have no figure from around 1980? Why might no one have tracked them then, or tracked them in a way we can compare today?</li>
+        <li>With “All years” on, click “Add more measures.” Which kinds of measures have no figure from around 1980? Why might no one have tracked them then, or tracked them in a way we can compare today?</li>
         <li>Use the Topic buttons to look at one area at a time. Which topics lean toward women, and which toward men?</li>
         <li>Open the extra measures in “Education.” How does the overall balance change? Who decides which measures belong on the board?</li>
         <li>Use the ×1 buttons to weight the measures you care about most. Which three would you weight most heavily, and why? Compare with a classmate.</li>
@@ -941,7 +958,7 @@ function buildBoard(){
     const mb = p.querySelector(".more-btn");
     if (mb) mb.addEventListener("click", () => {
       if (state.open.has(cat.id)) state.open.delete(cat.id); else state.open.add(cat.id);
-      syncOpenAll(); buildBoard(); update();
+      buildBoard(); update();
       const again = board.querySelector(`.panel[data-cat="${cat.id}"] .more-btn`); if (again) again.focus();
     });
     items.forEach(d => {
@@ -1085,6 +1102,7 @@ function update(){
     bt.innerHTML = `<strong>${lean}</strong><span><span class="cw">${B.nW}</span> rows favor women · <span class="cm">${B.nM}</span> favor men · ${B.nH} hidden${topicNote}${capNote}</span>`;
   }
 
+  syncActions();
   const po = document.getElementById("predOut");
   const plab = {women: "women fare better", men: "men fare better", even: "about even"}[state.pred];
   if (state.pred && B.nH === 0 && B.total){
@@ -1233,21 +1251,49 @@ segBind("eraSeg", "era"); segBind("capSeg", "cap"); segBind("predSeg", "pred");
     buildBoard(); update(); bumpBand();
   }));
 })();
-function syncOpenAll(){
-  const all = CATS.every(c => !DATA.some(d => d.cat === c.id && d.extra) || state.open.has(c.id));
-  const b = document.getElementById("openAll"); b.setAttribute("aria-pressed", all); b.textContent = all ? "Show headline measures" : "Show all measures";
+/* The three action buttons. Each says what it will do right now, with a live count. */
+const actionCats = () => CATS.filter(c => (state.topic === "all" || c.id === state.topic) && DATA.some(d => d.cat === c.id && d.extra));
+function syncActions(){
+  const vis = visible(), nHidden = vis.filter(d => !state.revealed.has(d.id)).length;
+  const cats = actionCats(), left = cats.filter(c => !state.open.has(c.id));
+  const nLeft = DATA.filter(d => d.extra && left.some(c => c.id === d.cat)).length;
+  const nExtra = DATA.filter(d => d.extra && cats.some(c => c.id === d.cat)).length;
+  const s = n => n === 1 ? "" : "s", where = state.topic === "all" ? "on the board" : "in this topic";
+  const set = (id, title, desc, off) => {
+    const t = document.getElementById(id + "T"), e = document.getElementById(id + "D");
+    if (t.textContent !== title) t.textContent = title;
+    if (e.textContent !== desc) e.textContent = desc;
+    document.getElementById(id).setAttribute("aria-disabled", off ? "true" : "false");
+  };
+  set("revealAll", "Reveal all the answers",
+    nHidden ? `See who fares better on ${nHidden === vis.length ? (nHidden === 1 ? "the 1 row" : nHidden === 2 ? "both rows" : `all ${nHidden} rows`) : `the ${nHidden} row${s(nHidden)} still hidden`}` : `Every row ${where} is already revealed`, !nHidden);
+  if (!cats.length) set("openAll", "Add more measures", "This topic has no extra measures", true);
+  else if (nLeft) set("openAll", "Add more measures", `Put ${nLeft} extra row${s(nLeft)} on the board (${vis.length} there now)`, false);
+  else set("openAll", "Show fewer measures", `Take the ${nExtra} extra row${s(nExtra)} off the board`, false);
+  document.getElementById("openAllV").style.display = cats.length && !nLeft ? "none" : "";
+  const dirty = state.revealed.size > 0 || Object.values(state.weights).some(w => w !== 1);
+  set("resetAll", "Start over", dirty ? "Hide every answer and set all weights back to ×1" : "Nothing to clear yet", !dirty);
 }
-document.getElementById("openAll").addEventListener("click", () => {
-  const all = document.getElementById("openAll").getAttribute("aria-pressed") === "true";
-  if (all) state.open.clear(); else CATS.forEach(c => state.open.add(c.id));
-  syncOpenAll(); buildBoard(); update(); bumpBand();
+const isOff = b => b.getAttribute("aria-disabled") === "true";
+document.getElementById("openAll").addEventListener("click", e => {
+  if (isOff(e.currentTarget)) return;
+  const cats = actionCats(), all = cats.every(c => state.open.has(c.id));
+  cats.forEach(c => { if (all) state.open.delete(c.id); else state.open.add(c.id); });
+  buildBoard(); update(); bumpBand();
 });
-document.getElementById("revealAll").addEventListener("click", () => {
+let revealRun = null;
+document.getElementById("revealAll").addEventListener("click", e => {
+  if (isOff(e.currentTarget)) return;
+  clearTimeout(revealRun);
   const vis = visible().filter(d => !state.revealed.has(d.id)); let i = 0;
   if (reduceMotion()){ vis.forEach(d => state.revealed.add(d.id)); update(); return; }
-  (function step(){ if (i >= vis.length) return; state.revealed.add(vis[i++].id); update(); setTimeout(step, 90); })();
+  (function step(){ if (i >= vis.length) return; state.revealed.add(vis[i++].id); update(); revealRun = setTimeout(step, 90); })();
 });
-document.getElementById("resetAll").addEventListener("click", () => { state.revealed.clear(); state.weights = {}; update(); });
+document.getElementById("resetAll").addEventListener("click", e => {
+  if (isOff(e.currentTarget)) return;
+  clearTimeout(revealRun);   // stop a reveal that is still running
+  state.revealed.clear(); state.weights = {}; update();
+});
 
 const toTop = document.getElementById("toTop");
 function onScroll(){ toTop.hidden = window.scrollY < 700; }
